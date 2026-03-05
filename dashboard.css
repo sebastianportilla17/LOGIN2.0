@@ -1,0 +1,710 @@
+/* ================================================================
+   dashboard.css — Estilos Específicos del Dashboard MARCOM
+   Módulo: Marketing y Comercial — ERP ADSO 3171727
+   Versión: 1.0
+   Descripción: Estilos exclusivos del dashboard principal.
+                Depende de style.css que debe cargarse primero.
+                No contiene variables propias, usa los tokens globales.
+   ================================================================ */
+
+
+/* ================================================================
+   1. LAYOUT DASHBOARD
+   Estructura principal del dashboard y sus grids de sección.
+   Usa CSS Grid para control preciso de filas y columnas.
+   ================================================================ */
+
+/* Contenedor principal que envuelve todas las secciones */
+.dashboard-grid {
+  display: grid;
+  gap:     var(--space-6);
+}
+
+/* ── BASE COMPARTIDA DE GRIDS ─────────────────────────────────
+   Todos los grids de sección comparten display:grid y gap.
+   Cada uno define sus columnas por separado según su contenido.
+────────────────────────────────────────────────────────────── */
+.metrics-grid,
+.charts-grid,
+.charts-grid-2 {
+  display: grid;
+  gap:     var(--space-5);
+}
+
+/* Métricas — 4 columnas iguales */
+.metrics-grid {
+  grid-template-columns: repeat(4, 1fr);
+  align-items:           stretch; /* todas las cards igualan su altura */
+}
+
+/* Gráficas principales — 3 columnas desiguales
+   1.6fr → gráfica principal (barras)
+   1fr   → donut de origen
+   1fr   → ROI por canal */
+.charts-grid {
+  grid-template-columns: 1.6fr 1fr 1fr;
+}
+
+/* Gráficas operativas — 2 columnas iguales
+   funnel + conversión por canal */
+.charts-grid-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Espaciado inferior entre secciones del dashboard */
+.dashboard-section {
+  margin-bottom: var(--space-0); /* el gap del dashboard-grid maneja el espacio */
+}
+
+
+/* ================================================================
+   2. SECCIÓN MÉTRICAS
+   Cards de KPIs principales. Altura uniforme garantizada con
+   display:flex en cada card para evitar desalineación por contenido.
+   ================================================================ */
+
+.metric-card {
+  background:     var(--surface);
+  border:         1px solid var(--border);
+  border-radius:  var(--r-lg);
+  padding:        var(--space-5);
+  box-shadow:     var(--sh-sm);
+  position:       relative;
+  overflow:       hidden;
+
+  /* Altura uniforme — evita desalineación cuando el texto varía */
+  height:         100%;
+  display:        flex;
+  flex-direction: column;
+
+  /* Hover sutil — vivo pero no exagerado */
+  transition: box-shadow var(--t-fast), transform var(--t-fast),
+              border-color var(--t-fast);
+}
+
+.metric-card:hover {
+  box-shadow:   var(--sh-md);
+  transform:    translateY(-2px);
+}
+
+/* Círculo decorativo de fondo — da profundidad sin ruido visual */
+.metric-card::after {
+  content:       '';
+  position:      absolute;
+  top:           0;
+  right:         0;
+  width:         80px;
+  height:        80px;
+  border-radius: var(--r-full);
+  opacity:       .06;
+  transform:     translate(20px, -20px);
+  pointer-events: none;
+}
+
+/* Color del círculo decorativo según variante */
+.mc-blue::after   { background: var(--blue-500); }
+.mc-green::after  { background: var(--success);  }
+.mc-orange::after { background: var(--warning);  }
+.mc-purple::after { background: var(--info);     }
+
+/* Fila superior — icono + tendencia */
+.mc-top {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  margin-bottom:   var(--space-3);
+}
+
+/* Icono de la métrica */
+.mc-icon {
+  width:           40px;
+  height:          40px;
+  border-radius:   var(--r-md);
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  flex-shrink:     0;
+}
+
+.mc-icon svg { width: 20px; height: 20px; }
+
+/* Variantes de color para el icono */
+.ic-blue   { background: var(--accent-light);   color: var(--accent);   }
+.ic-green  { background: var(--success-light);  color: var(--success);  }
+.ic-orange { background: var(--warning-light);  color: var(--warning);  }
+.ic-purple { background: var(--info-light);     color: var(--info);     }
+.ic-danger { background: var(--danger-light);   color: var(--danger);   }
+
+/* Indicador de tendencia — sube o baja */
+.mc-trend {
+  display:       flex;
+  align-items:   center;
+  gap:           var(--space-1);
+  font-size:     var(--text-xs);
+  font-weight:   var(--fw-bold);
+  padding:       3px var(--space-2);
+  border-radius: var(--r-full);
+}
+
+.tr-up   { background: var(--success-light); color: var(--success-dark); }
+.tr-down { background: var(--danger-light);  color: var(--danger-dark);  }
+.tr-warn { background: var(--warning-light); color: var(--warning-dark); }
+
+/* Valor numérico principal de la métrica */
+.mc-value {
+  font-family:    var(--font-display);
+  font-size:      var(--text-2xl);
+  font-weight:    var(--fw-black);
+  letter-spacing: -.03em;
+  line-height:    1;
+  margin-bottom:  var(--space-1);
+  color:          var(--text);
+}
+
+/* Etiqueta descriptiva de la métrica */
+.mc-label {
+  font-size:   var(--text-sm);
+  font-weight: var(--fw-medium);
+  color:       var(--text-m);
+}
+
+/* Información adicional al pie de la card — empuja hacia abajo con margin-top:auto */
+.mc-footer {
+  margin-top:  auto;
+  padding-top: var(--space-3);
+  border-top:  1px solid var(--border);
+  font-size:   var(--text-xs);
+  color:       var(--text-m);
+}
+
+
+/* ================================================================
+   3. SECCIÓN GRÁFICAS
+   Contenedores y estilos para las visualizaciones de datos.
+   Las gráficas son construidas con SVG y divs desde dashboard.js
+   ================================================================ */
+
+/* ── GRÁFICA DE BARRAS ────────────────────────────────────────── */
+.bar-chart {
+  display:     flex;
+  align-items: flex-end;
+  gap:         var(--space-2);
+  height:      160px;
+  padding-bottom: var(--space-1);
+}
+
+/* Columna individual del gráfico de barras */
+.bar-col {
+  display:        flex;
+  flex-direction: column;
+  align-items:    center;
+  gap:            var(--space-1);
+  flex:           1;
+}
+
+/* Par de barras (leads + conversiones) */
+.bar-pair {
+  display:     flex;
+  align-items: flex-end;
+  gap:         3px;
+  height:      140px;
+}
+
+/* Barra individual */
+.bar {
+  width:         16px;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  transition:    height .8s var(--ease), opacity var(--t-fast);
+  cursor:        pointer;
+  min-height:    2px;
+}
+
+.bar:hover { opacity: .75; }
+
+/* Variantes de color para barras */
+.bar-accent { background: var(--accent);                    }
+.bar-light  { background: rgba(0, 87, 255, .2);             }
+.bar-success{ background: var(--success);                   }
+.bar-warning{ background: var(--warning);                   }
+
+/* Label del eje X */
+.bar-label {
+  font-size: var(--text-xs);
+  color:     var(--text-m);
+}
+
+/* Leyenda de la gráfica */
+.chart-legend {
+  display:     flex;
+  gap:         var(--space-4);
+  font-size:   var(--text-xs);
+  color:       var(--text-m);
+  align-items: center;
+}
+
+.legend-dot-inline {
+  display:       inline-block;
+  width:         10px;
+  height:        10px;
+  border-radius: 2px;
+  margin-right:  var(--space-1);
+  vertical-align: middle;
+}
+
+/* ── GRÁFICA DONUT ────────────────────────────────────────────── */
+.donut-wrap {
+  position: relative;
+  width:    130px;
+  height:   130px;
+  margin:   0 auto var(--space-4);
+}
+
+/* El SVG se rota para que empiece desde arriba */
+.donut-svg { transform: rotate(-90deg); }
+
+/* Texto central del donut */
+.donut-center {
+  position:        absolute;
+  inset:           0;
+  display:         flex;
+  flex-direction:  column;
+  align-items:     center;
+  justify-content: center;
+}
+
+.donut-value {
+  font-family:    var(--font-display);
+  font-size:      var(--text-xl);
+  font-weight:    var(--fw-black);
+  line-height:    1;
+  color:          var(--text);
+}
+
+.donut-label {
+  font-size:  var(--text-xs);
+  color:      var(--text-m);
+  margin-top: 2px;
+}
+
+/* Lista de leyenda del donut */
+.donut-legend {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-2);
+}
+
+.donut-legend-row {
+  display:     flex;
+  align-items: center;
+  gap:         var(--space-2);
+  font-size:   var(--text-sm);
+}
+
+.donut-legend-dot {
+  width:         8px;
+  height:        8px;
+  border-radius: 2px;
+  flex-shrink:   0;
+}
+
+.donut-legend-name {
+  flex:  1;
+  color: var(--text-2);
+}
+
+.donut-legend-val {
+  font-weight: var(--fw-semi);
+  color:       var(--text);
+}
+
+/* ── GRÁFICA DE BARRAS HORIZONTALES (ROI / Conversión) ──────── */
+.h-bar-row {
+  display:     flex;
+  align-items: center;
+  gap:         var(--space-3);
+  font-size:   var(--text-sm);
+}
+
+.h-bar-label {
+  width:       80px;
+  font-size:   var(--text-sm);
+  color:       var(--text-2);
+  flex-shrink: 0;
+  text-align:  right;
+}
+
+.h-bar-track {
+  flex:          1;
+  height:        8px;
+  background:    var(--border);
+  border-radius: var(--r-full);
+  overflow:      hidden;
+}
+
+.h-bar-fill {
+  height:        100%;
+  border-radius: var(--r-full);
+  transition:    width 1s var(--ease);
+}
+
+/* Variantes de color para barras horizontales */
+.hb-success { background: var(--success); }
+.hb-danger  { background: var(--danger);  }
+.hb-accent  { background: var(--accent);  }
+.hb-warning { background: var(--warning); }
+.hb-info    { background: var(--info);    }
+
+.h-bar-value {
+  font-weight: var(--fw-bold);
+  width:       50px;
+  text-align:  right;
+  white-space: nowrap;
+  font-size:   var(--text-sm);
+}
+
+/* ── FUNNEL DE VENTAS ─────────────────────────────────────────── */
+.funnel-chart {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-2);
+}
+
+.funnel-row {
+  display:     flex;
+  align-items: center;
+  gap:         var(--space-3);
+}
+
+/* Etiqueta de la etapa — alineada a la derecha para orden visual */
+.funnel-label {
+  font-size:   var(--text-sm);
+  color:       var(--text-2);
+  width:       120px;
+  flex-shrink: 0;
+  text-align:  right;
+}
+
+/* Track de la barra del funnel */
+.funnel-track {
+  flex:          1;
+  height:        28px;
+  background:    var(--surface-2);
+  border-radius: var(--r-sm);
+  overflow:      hidden;
+  position:      relative;
+}
+
+/* Relleno animado de la barra */
+.funnel-fill {
+  height:        100%;
+  border-radius: var(--r-sm);
+  transition:    width 1s var(--ease);
+  display:       flex;
+  align-items:   center;
+  padding-left:  var(--space-3);
+}
+
+.funnel-fill span {
+  font-size:   var(--text-xs);
+  font-weight: var(--fw-bold);
+  color:       #fff;
+  white-space: nowrap;
+}
+
+/* ── TABLA ROI POR CAMPAÑA ────────────────────────────────────── */
+.roi-table {
+  width:           100%;
+  border-collapse: collapse;
+}
+
+.roi-table th {
+  font-size:      var(--text-xs);
+  font-weight:    var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color:          var(--text-m);
+  padding:        var(--space-2) var(--space-3);
+  border-bottom:  1px solid var(--border);
+  text-align:     left;
+}
+
+.roi-table td {
+  padding:       var(--space-3) var(--space-3);
+  font-size:     var(--text-sm);
+  border-bottom: 1px solid var(--border);
+  color:         var(--text-2);
+}
+
+.roi-table tr:last-child td { border-bottom: none; }
+.roi-table tbody tr { transition: background var(--t-fast); }
+.roi-table tbody tr:hover td { background: var(--surface-2); }
+
+/* Valores de ROI positivo y negativo */
+.roi-pos { color: var(--success-dark); font-weight: var(--fw-bold); }
+.roi-neg { color: var(--danger-dark);  font-weight: var(--fw-bold); }
+
+/* Mini barra de rendimiento dentro de la tabla */
+.roi-bar-wrap {
+  width:         80px;
+  height:        6px;
+  background:    var(--border);
+  border-radius: var(--r-full);
+  overflow:      hidden;
+}
+
+.roi-bar-fill {
+  height:        100%;
+  border-radius: var(--r-full);
+  transition:    width .8s var(--ease);
+}
+
+
+/* ================================================================
+   4. SECCIÓN TABLAS
+   Toolbar, contadores y estilos específicos de la tabla de leads.
+   Los estilos base de .data-table viven en style.css
+   ================================================================ */
+
+/* Toolbar de la tabla de leads */
+.leads-toolbar {
+  display:         flex;
+  align-items:     center;
+  gap:             var(--space-3);
+  padding:         var(--space-4) var(--space-5);
+  border-bottom:   1px solid var(--border);
+  flex-wrap:       wrap;
+}
+
+/* Celda de lead con avatar + nombre + email */
+.lead-cell {
+  display:     flex;
+  align-items: center;
+  gap:         var(--space-3);
+}
+
+.lead-name  { font-weight: var(--fw-semi); font-size: var(--text-base); color: var(--text);   }
+.lead-email { font-size:   var(--text-xs); color:     var(--text-m);    margin-top: 1px;       }
+
+
+/* ================================================================
+   5. COMPONENTES ESPECÍFICOS
+   Componentes únicos del dashboard que no se reutilizan
+   en otras páginas del módulo.
+   ================================================================ */
+
+/* ── SCORE DE LEAD ────────────────────────────────────────────── */
+/* Barra de progreso + número que indica la calificación del lead */
+.score-wrap {
+  display:     flex;
+  align-items: center;
+  gap:         var(--space-2);
+}
+
+.score-bar {
+  width:         48px;
+  height:        4px;
+  background:    var(--border);
+  border-radius: var(--r-full);
+  overflow:      hidden;
+}
+
+.score-fill {
+  height:        100%;
+  border-radius: var(--r-full);
+  transition:    width .8s var(--ease);
+}
+
+/* Colores según nivel de score */
+.sf-high { background: var(--success); }
+.sf-mid  { background: var(--warning); }
+.sf-low  { background: var(--danger);  }
+
+.score-val { font-size: var(--text-sm); font-weight: var(--fw-bold); }
+
+.sv-high { color: var(--success-dark); }
+.sv-mid  { color: var(--warning-dark); }
+.sv-low  { color: var(--danger-dark);  }
+
+/* ── AGING DEL LEAD ───────────────────────────────────────────── */
+/* Días que lleva el lead en su etapa actual */
+.aging-ok   { color: var(--success-dark); font-weight: var(--fw-semi); }
+.aging-warn { color: var(--warning-dark); font-weight: var(--fw-semi); }
+.aging-crit { color: var(--danger-dark);  font-weight: var(--fw-semi); }
+
+/* ── TAREAS DEL DÍA ───────────────────────────────────────────── */
+.tasks-list {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-2);
+}
+
+.task-item {
+  display:       flex;
+  align-items:   center;
+  gap:           var(--space-3);
+  padding:       var(--space-3) var(--space-4);
+  background:    var(--surface-2);
+  border:        1px solid var(--border);
+  border-radius: var(--r-md);
+  transition:    all var(--t-fast);
+  cursor:        pointer;
+}
+
+.task-item:hover {
+  border-color: var(--accent);
+  background:   var(--accent-light);
+}
+
+/* Indicador de urgencia de la tarea */
+.task-dot {
+  width:         10px;
+  height:        10px;
+  border-radius: var(--r-full);
+  flex-shrink:   0;
+}
+
+.td-urgent { background: var(--danger);  }
+.td-normal { background: var(--warning); }
+.td-ok     { background: var(--success); }
+
+.task-info { flex: 1; }
+
+.task-name {
+  font-size:   var(--text-base);
+  font-weight: var(--fw-semi);
+  color:       var(--text);
+}
+
+.task-meta {
+  font-size:  var(--text-xs);
+  color:      var(--text-m);
+  margin-top: 2px;
+}
+
+.task-time {
+  font-size:   var(--text-xs);
+  font-weight: var(--fw-semi);
+  color:       var(--text-m);
+  white-space: nowrap;
+}
+
+/* ── TOGGLE DE VISTAS ─────────────────────────────────────────── */
+/* Contenedor que muestra u oculta la vista gerencial u operativa */
+.dashboard-view           { display: none;  }
+.dashboard-view.is-active { display: block; }
+
+
+/* ================================================================
+   6. ALERTAS & ESTADOS VISUALES
+   Alertas de acción urgente en la parte superior del dashboard.
+   Diseñadas para captar la atención sin ser intrusivas.
+   ================================================================ */
+
+.alerts-strip {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-2);
+}
+
+.alert-item {
+  display:       flex;
+  align-items:   center;
+  gap:           var(--space-3);
+  padding:       var(--space-3) var(--space-4);
+  border-radius: var(--r-md);
+  font-size:     var(--text-sm);
+  font-weight:   var(--fw-medium);
+  border-left:   3px solid;
+  animation:     slideIn var(--t-slow) var(--ease) both;
+}
+
+/* Variantes de alerta */
+.alert-danger  {
+  background:   var(--danger-light);
+  border-color: var(--danger);
+  color:        var(--danger-dark);
+}
+
+.alert-warning {
+  background:   var(--warning-light);
+  border-color: var(--warning);
+  color:        var(--warning-dark);
+}
+
+.alert-success {
+  background:   var(--success-light);
+  border-color: var(--success);
+  color:        var(--success-dark);
+}
+
+/* Punto indicador de color */
+.alert-dot {
+  width:         8px;
+  height:        8px;
+  border-radius: var(--r-full);
+  background:    currentColor;
+  flex-shrink:   0;
+}
+
+/* Botón de cerrar la alerta */
+.alert-close {
+  margin-left: auto;
+  color:       currentColor;
+  opacity:     .6;
+  font-size:   var(--text-md);
+  line-height: 1;
+  padding:     var(--space-1);
+  transition:  opacity var(--t-fast);
+}
+
+.alert-close:hover { opacity: 1; }
+
+
+/* ================================================================
+   7. RESPONSIVE DASHBOARD
+   Ajustes de grids y componentes para pantallas menores.
+   Hereda los breakpoints globales de style.css y los complementa.
+   ================================================================ */
+
+/* Tablet — colapsa grids de múltiples columnas */
+@media (max-width: 1024px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .charts-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile — todo en una sola columna */
+@media (max-width: 640px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* El valor de la métrica se reduce para no desbordar */
+  .mc-value {
+    font-size: var(--text-xl);
+  }
+
+  /* Las alertas se muestran más compactas */
+  .alert-item {
+    flex-wrap: wrap;
+    gap:       var(--space-2);
+  }
+
+  /* Las tareas muestran la hora debajo del nombre */
+  .task-item {
+    flex-wrap: wrap;
+  }
+
+  .task-time {
+    width: 100%;
+    text-align: right;
+  }
+}
